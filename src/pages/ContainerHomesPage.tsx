@@ -78,7 +78,7 @@ const processSteps = [
 const specs = [
   { value: '40 FT', title: 'Flagship footprint', note: 'Full-size modular platform' },
   { value: '8 FT', title: 'Interior height', note: 'Comfortable standing room' },
-  { value: '250 MI', title: 'Launch delivery', note: 'Included on the first miles' },
+  { value: 'SITE', title: 'Delivery planning', note: 'Coordinated around your location' },
   { value: '5 DAY', title: 'Build cycle target', note: 'Shell-to-finish workflow' },
 ]
 
@@ -306,7 +306,7 @@ export default function ContainerHomesPage({ onRouteNavigate }: { onRouteNavigat
             <aside className="model-callout">
               <span className="callout-icon"><Truck size={22} aria-hidden="true" /></span>
               <span className="section-index">DELIVERY NOTE</span>
-              <strong>First 250 miles included at launch.</strong>
+              <strong>Delivery planned around your location.</strong>
               <a href="#consultation">Check your location <ArrowRight size={13} /></a>
             </aside>
           </section>
