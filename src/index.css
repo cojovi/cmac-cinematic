@@ -360,7 +360,7 @@ button {
   position: relative;
   min-height: 760px;
   margin-top: -72px;
-  padding-top: 72px;
+  padding: 135px clamp(32px, 4vw, 62px) 28px clamp(36px, 4.8vw, 72px);
   overflow: hidden;
   isolation: isolate;
   background: #020405;
@@ -506,11 +506,10 @@ button {
 }
 
 .consultation-card {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  top: 135px;
-  right: clamp(32px, 4vw, 62px);
   width: min(390px, 29vw);
+  margin-left: auto;
   padding: 26px;
   border: 1px solid rgba(229, 241, 247, 0.26);
   border-radius: 15px;
@@ -627,11 +626,9 @@ button {
 }
 
 .trust-row {
-  position: absolute;
+  position: relative;
   z-index: 4;
-  left: clamp(36px, 4.8vw, 72px);
-  right: clamp(32px, 4vw, 62px);
-  bottom: 28px;
+  margin-top: 24px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   border: 1px solid var(--line);
@@ -1685,13 +1682,7 @@ button {
   }
 
   .consultation-card {
-    right: 30px;
     width: 350px;
-  }
-
-  .trust-row {
-    left: 42px;
-    right: 30px;
   }
 
   .trust-item {
@@ -1826,6 +1817,7 @@ button {
   .consultation-card {
     max-width: 620px;
     margin-top: 34px;
+    margin-left: 0;
   }
 
   .trust-row {
