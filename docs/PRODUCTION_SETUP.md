@@ -1,5 +1,15 @@
 # CMAC Sales Portal production setup
 
+## December 18, 2026 — replacement CRM
+
+The active Supabase project is `cmac_containerhomes` under CMAC Roofing. Earlier URLs and credential instructions below are historical. Use `https://nwnolkckvzisvjeiivuy.supabase.co` for both Vercel CRM URLs. The Google OAuth Web client must allow `https://nwnolkckvzisvjeiivuy.supabase.co/auth/v1/callback`. Keep email/password and anonymous access disabled and verify the private before-user-created hook before enabling Google.
+
+Inventory uses `VITE_SUPABASE_PUBLISHABLE_KEY` plus the signed-in employee's verified access token for the CRM lookup. Only the separate Bolt aggregate requires privileged credentials on Vercel. The CRM service key stays in Supabase.
+
+The website checks the private singleton `private.lead_assignment_state.website_owner_id` for new and unowned contacts. Set it to the designated active employee UUID. When absent or inactive, normal round-robin and unassigned triage still apply. Repeated inquiries keep the contact's active owner. This setting has no effect on manual assignments or QR inquiries.
+
+Encrypted twice-daily database and private Storage snapshots run in the separate private GitHub backup repository. Keep the recovery identity offline and outside both repositories. Restore the migration set matching a snapshot before importing data. Reconnect employees through verified Google identities, never restored sessions.
+
 The application is production-capable but intentionally reports external services as **not configured** until CMAC supplies credentials. Never place secrets in `.env` files committed to source control.
 
 ## November 15, 2026 update — branch previews sign in on their own URL

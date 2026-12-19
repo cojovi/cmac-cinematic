@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(63);
+select plan(67);
 
 select has_table('public', 'employees', 'employees table exists');
 select has_table('public', 'contacts', 'contacts table exists');
@@ -275,6 +275,29 @@ select is(
   2,
   'duplicate attempts are recorded so rate limits cannot be bypassed'
 );
+
+update private.lead_assignment_state set website_owner_id = '20000000-0000-0000-0000-000000000001' where singleton;
+select public.submit_public_lead('Web', 'Owner', 'Web Owner', 'routing@example.com', '5555550100',
+  'Housing', 'Test City', 'Soon', 'routing-ip', 'routing-email');
+select is((select c.assigned_employee_id from public.contacts c where c.email = 'routing@example.com'),
+  '20000000-0000-0000-0000-000000000001'::uuid, 'a configured active administrator receives new web contacts');
+select ok((select l.assigned_employee_id = c.assigned_employee_id and a.employee_id = c.assigned_employee_id
+  from public.contacts c join public.leads l on l.contact_id = c.id join public.activities a on a.lead_id = l.id
+  where c.email = 'routing@example.com'), 'website lead and activity share the contact owner');
+update private.lead_assignment_state set website_owner_id = '20000000-0000-0000-0000-000000000002' where singleton;
+update private.lead_submission_attempts set submitted_at=now()-interval '30 minutes' where email_hash='routing-email';
+select public.submit_public_lead('Web', 'Owner', 'Web Owner', 'routing@example.com', '5555550100',
+  'Housing', 'Test City', 'Soon', 'routing-ip', 'routing-email');
+select is((select count(*)::int from public.leads l join public.contacts c on l.contact_id=c.id
+  where c.email='routing@example.com' and l.assigned_employee_id='20000000-0000-0000-0000-000000000001'),
+  2, 'repeat inquiries keep the original active owner');
+update public.employees set active=false where id='20000000-0000-0000-0000-000000000002';
+select public.submit_public_lead('Web', 'Fallback', 'Web Fallback', 'fallback@example.com', '5555550100',
+  'Housing', 'Test City', 'Soon', 'fallback-ip', 'fallback-email');
+select ok((select e.active and e.role='sales_rep' from public.contacts c join public.employees e on e.id=c.assigned_employee_id
+  where c.email='fallback@example.com'), 'an inactive website owner falls back to the active sales queue');
+update public.employees set active=true where id='20000000-0000-0000-0000-000000000002';
+update private.lead_assignment_state set website_owner_id=null where singleton;
 
 insert into public.deals (id, contact_id, sales_rep_id, base_amount)
 values ('40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', 50000);

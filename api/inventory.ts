@@ -29,7 +29,7 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   }
 
   const crmUrl = env('SUPABASE_URL')
-  const crmKey = env('SUPABASE_SERVICE_ROLE_KEY')
+  const crmKey = env('VITE_SUPABASE_PUBLISHABLE_KEY')
   const boltUrl = env('BOLT_DATA_SUPABASE_URL')
   const boltKey = env('BOLT_DATA_SUPABASE_SERVICE_ROLE_KEY')
   if (!crmUrl || !crmKey || !boltUrl || !boltKey) {
@@ -44,7 +44,12 @@ export default async function handler(request: ApiRequest, response: ApiResponse
     return
   }
 
-  const crm = createClient(crmUrl, crmKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  // Verify the caller with Auth and use the same session for the employee
+  // lookup. RLS enforces access without a privileged CRM key on Vercel.
+  const crm = createClient(crmUrl, crmKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  })
   const { data: userData, error: userError } = await crm.auth.getUser(token)
   if (userError || !userData.user) {
     sendError(response, 401, 'invalid_session', 'The employee session is invalid or expired.')

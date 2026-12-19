@@ -49,7 +49,7 @@ function boltClient(result: { data: unknown; error: unknown }) {
 describe('GET /api/inventory', () => {
   beforeEach(() => {
     vi.stubEnv('SUPABASE_URL', 'https://crm.example.test')
-    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'crm-service-key')
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'crm-public-key')
     vi.stubEnv('BOLT_DATA_SUPABASE_URL', 'https://bolt.example.test')
     vi.stubEnv('BOLT_DATA_SUPABASE_SERVICE_ROLE_KEY', 'bolt-service-key')
   })
@@ -90,6 +90,9 @@ describe('GET /api/inventory', () => {
     mockedCreateClient.mockReturnValueOnce(crmClient({ inactiveEmployee: true }) as never)
     const { response, state } = makeResponse()
     await handler(request('Bearer valid'), response)
+    expect(mockedCreateClient).toHaveBeenCalledWith('https://crm.example.test', 'crm-public-key', expect.objectContaining({
+      global: { headers: { Authorization: 'Bearer valid' } },
+    }))
     expect(state).toMatchObject({ status: 403, body: { error: { code: 'inactive_employee' } } })
   })
 
